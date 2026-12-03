@@ -164,4 +164,28 @@ router.patch("/:id", authenticateToken, async (req, res) => {
     return res.status(500).json({ error: "Internal server error" });
   }
 });
+
+router.delete("/:id", authenticateToken, async (req, res) => {
+  const expenseId = Number(req.params.id);
+  const userId = req.userId;
+
+  if (!Number.isInteger(expenseId) || expenseId <= 0) {
+    return res.status(400).json({ error: "Invalid expense ID" });
+  }
+
+  try {
+    const existingResult = await db.query(
+      `delete from responses where id=$1 and user_id=$2`,
+      [expenseId, userId],
+    );
+    if (existingResult.rows.length === 0) {
+      return res.status(404).json({ error: "Expense not found " });
+    }
+
+    return res.status(200).json({ message: "Expenses deleted" });
+  } catch (error) {
+    console.error("Error deleting expense:", err);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
 module.exports = router;
