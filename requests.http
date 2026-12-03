@@ -1,0 +1,4 @@
+GET  http://localhost:3000/api/me
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsImlhdCI6MTc5NjIxMzQ4NCwiZXhwIjoxNzk2ODE4Mjg0fQ.8Bw7xCuR8lt5c0GvS0HSD-IOdsaRVpCkGAKAyhcn1LY
+
