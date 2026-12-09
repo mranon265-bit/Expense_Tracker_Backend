@@ -1,0 +1,94 @@
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjMsImlhdCI6MTc5NjgzNzExMSwiZXhwIjoxNzk3NDQxOTExfQ.oHqVCjXjOxCxLfXkEOikBsWxAEJlZ9VAmsYYJ87eiJU
+### Auth
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "email": "test@example.com",
+  "password": "Password123"
+}
+
+### Login
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "Password123"
+}
+
+### Get current user
+GET http://localhost:3000/api/auth/me
+Authorization: Bearer {{token}}
+
+### Get categories
+GET http://localhost:3000/api/categories
+Authorization: Bearer {{token}}
+
+### post request: create expense entry
+POST  http://localhost:3000/api/expenses
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "amount": 2500, 
+    "category_id":3,
+    "note":"idk",
+    "date":"2026-12-05"
+}
+
+### Get all expenses
+GET http://localhost:3000/api/expenses
+Authorization: Bearer {{token}}
+
+### Update expense
+PATCH http://localhost:3000/api/expenses/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "amount": 2000,
+  "note": "Lunch and coffee"
+}
+
+### Create income
+POST http://localhost:3000/api/incomes
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "amount": 990,
+  "date": "2026-12-05",
+  "note": "huda income "
+}
+
+### Get all incomes
+GET http://localhost:3000/api/incomes
+Authorization: Bearer {{token}}
+
+### Update income
+PATCH http://localhost:3000/api/incomes/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "amount": 55000
+}
+
+### Get full summary
+GET http://localhost:3000/api/summary
+Authorization: Bearer {{token}}
+
+### Get summary with date filter
+GET http://localhost:3000/api/summary?start_date=2026-12-01&end_date=2026-12-31
+Authorization: Bearer {{token}}
+
+### Delete requests
+### Delete expense
+DELETE http://localhost:3000/api/expenses/3
+Authorization: Bearer {{token}}
+
+### Delete income
+DELETE http://localhost:3000/api/incomes/3
+Authorization: Bearer {{token}}

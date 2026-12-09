@@ -11,7 +11,7 @@ const authRoutes = require('./routes/auth')
 const categoryRoutes = require('./routes/categories')
 const expenseRoutes= require('./routes/expenses')
 const incomeRoutes= require('./routes/incomes')
-
+const summaryRoutes = require('./routes/summary')
 // Server config
 const PORT = process.env.PORT || 3001;
 const app = express();
@@ -20,6 +20,7 @@ app.use('/api/auth',authRoutes)
 app.use('/api/expenses',expenseRoutes)
 app.use('/api/incomes',incomeRoutes)
 app.use('/api/categories',categoryRoutes)
+app.use('/api/summary',summaryRoutes)
 // health check bs
 app.get("/health", async (req, res) => {
   try {

@@ -16,7 +16,7 @@ router.post("/", authenticateToken, async (req, res) => {
 
   try {
     const query = `
-        INSERT INTO income (user_id,amount,date,note)
+        INSERT INTO incomes (user_id,amount,date,note)
         VALUES ($1,$2,$3,$4) 
         returning id,user_id,amount,date,note
         `;
@@ -144,7 +144,7 @@ router.delete("/:id", authenticateToken, async (req, res) => {
       RETURNING id
     `;
 
-    const result = await pool.query(query, [incomeId, userId]);
+    const result = await db.query(query, [incomeId, userId]);
 
     if (result.rowCount === 0) {
       return res.status(404).json({ error: "Income not found" });

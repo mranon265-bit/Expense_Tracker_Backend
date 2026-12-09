@@ -1,10 +1,10 @@
 require("dotenv").config();
 
-const authenticateToken = require('./middleware/auth')
+const authenticateToken = require('../middleware/auth')
 const jwt = require("jsonwebtoken");
 const express = require("express");
 const bcrypt = require("bcrypt");
-const db = require("./config/db");
+const db = require("../config/db");
 const router=express.Router()
 
 // register
@@ -88,7 +88,7 @@ router.post("/login", async (req, res) => {
 });
 
 
-app.get('/me', authenticateToken, (req, res) => {
+router.get('/me', authenticateToken, (req, res) => {
   return res.status(200).json({ userId: req.userId });
 });
 

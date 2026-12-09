@@ -16,12 +16,12 @@ router.post("/", authenticateToken, async (req, res) => {
   }
 
   try {
-    const query = `INSERT INTO expenses (user_id,category_id,amount,note)
+    const query = `INSERT INTO expenses (user_id,category_id,amount,note,date)
                         values ($1,$2,$3,$4,$5)
                         RETURNING id,user_id,category_id,amount,note,date`;
     const values = [userId, category_id, amount, note || null, expenseDate];
 
-    const result = await pool.query(query, values);
+    const result = await db.query(query, values);
 
     return res.status(201).json({ expense: result.rows[0] });
   } catch (err) {
@@ -64,7 +64,7 @@ router.get("/", authenticateToken, async (req, res) => {
   SELECT 
     e.id, 
     e.amount,
-    e.description,
+    e.note,
     e.date,
     e.category_id,
     c.name AS category_name
@@ -109,7 +109,7 @@ router.patch("/:id", authenticateToken, async (req, res) => {
     let newNote = oldExpense.note;
     let newDate = oldExpense.date;
 
-    if (req.body.amount != amount) {
+    if (req.body.amount != undefined) {
       if (!Number.isInteger(req.body.amount) || req.body.amount <= 0) {
         return res
           .status(400)
@@ -138,7 +138,7 @@ router.patch("/:id", authenticateToken, async (req, res) => {
     const updateQuery = `UPDATE expenses SET 
     amount=$1, category_id=$2,note=$3,date=$4
     WHERE id=$5 and user_id=$6
-    RETURNING id,user_id,category_id,amount,description,date
+    RETURNING id,user_id,category_id,amount,note,date
     `;
 
     const values = [
@@ -175,7 +175,7 @@ router.delete("/:id", authenticateToken, async (req, res) => {
 
   try {
     const existingResult = await db.query(
-      `delete from responses where id=$1 and user_id=$2`,
+      `delete from expenses where id=$1 and user_id=$2 returning id`,
       [expenseId, userId],
     );
     if (existingResult.rows.length === 0) {
@@ -184,7 +184,7 @@ router.delete("/:id", authenticateToken, async (req, res) => {
 
     return res.status(200).json({ message: "Expenses deleted" });
   } catch (error) {
-    console.error("Error deleting expense:", err);
+    console.error("Error deleting expense:", error);
     return res.status(500).json({ error: "Internal server error" });
   }
 });
