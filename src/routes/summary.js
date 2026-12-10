@@ -4,7 +4,7 @@ const authenticateToken = require("../middleware/auth");
 
 const router = express.Router();
 
-router.get("/", authenticateToken, async (req, res) => {
+router.get("/", authenticateToken, async (req, res,next) => {
   const userId = req.userId;
   const { start_date, end_date } = req.query;
 
@@ -75,8 +75,7 @@ router.get("/", authenticateToken, async (req, res) => {
       return res.status(400).json({error : 'Invalid date format. Use YYYY-MM-DD'})
     }
 
-    console.error('Error fetching summary : ',err)
-    return res.status(500).json({error : 'Internal server error '})
+    next(err)
   }
 });
 

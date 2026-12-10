@@ -8,7 +8,7 @@ const db = require("../config/db");
 const router=express.Router()
 
 // register
-router.post("/register", async (req, res) => {
+router.post("/register", async (req, res,next) => {
   const name = req.body.name;
   const email = req.body.email;
   const password = req.body.password;
@@ -40,11 +40,11 @@ router.post("/register", async (req, res) => {
       return res.status(400).json({ error: "Email already registered" });
     }
   }
-  return res.status(500).json({ err: "Internal Server Error" });
+  next(err)
 });
 
 // login shit
-router.post("/login", async (req, res) => {
+router.post("/login", async (req, res,next) => {
   const email = req.body.email;
   const password = req.body.password;
   if (
@@ -82,8 +82,7 @@ router.post("/login", async (req, res) => {
   } 
   
   catch (err) {
-    console.log(err)
-    return res.status(500).json({ error: 'Internal server error' });
+    next(err)
   }
 });
 

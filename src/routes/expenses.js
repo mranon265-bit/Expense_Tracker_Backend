@@ -4,7 +4,7 @@ const authenticateToken = require("../middleware/auth");
 
 const router = express.Router();
 
-router.post("/", authenticateToken, async (req, res) => {
+router.post("/", authenticateToken, async (req,res,next) => {
   const userId = req.userId;
   const { amount, category_id, note, date } = req.body;
   const expenseDate = date || new Date();
@@ -35,12 +35,11 @@ router.post("/", authenticateToken, async (req, res) => {
       return res.status(400).json({ error: "Invalid category_id" });
     }
 
-    console.error("Error creating response : ", err);
-    return res.status(500).json({ error: "Internal server erorr" });
+    next(err)
   }
 });
 
-router.get("/", authenticateToken, async (req, res) => {
+router.get("/", authenticateToken, async (req,res,next) => {
   const userId = req.userId;
   const { category_id, start_date, end_date } = req.query;
 
@@ -82,11 +81,11 @@ router.get("/", authenticateToken, async (req, res) => {
       return res.status(400).json({ error: "Invalid query parameter format" });
     }
     console.error("Error fetching expenses, ", err);
-    return res.status(500).json({ error: "Internal server error" });
+    next(err)
   }
 });
 
-router.patch("/:id", authenticateToken, async (req, res) => {
+router.patch("/:id", authenticateToken, async (req,res,next) => {
   const expenseId = Number(req.params.id);
   const userId = req.userId;
 
@@ -160,12 +159,11 @@ router.patch("/:id", authenticateToken, async (req, res) => {
         .status(400)
         .json({ error: "Invalid date format. Use YYYY-MM-DD" });
     }
-    console.error("Error updating expense:", err);
-    return res.status(500).json({ error: "Internal server error" });
+    next(err)
   }
 });
 
-router.delete("/:id", authenticateToken, async (req, res) => {
+router.delete("/:id", authenticateToken, async (req,res,next) => {
   const expenseId = Number(req.params.id);
   const userId = req.userId;
 
@@ -184,8 +182,7 @@ router.delete("/:id", authenticateToken, async (req, res) => {
 
     return res.status(200).json({ message: "Expenses deleted" });
   } catch (error) {
-    console.error("Error deleting expense:", error);
-    return res.status(500).json({ error: "Internal server error" });
+    next(err)
   }
 });
 module.exports = router;

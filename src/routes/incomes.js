@@ -3,7 +3,7 @@ const router = express.Router();
 const db = require("../config/db");
 const authenticateToken = require("../middleware/auth");
 
-router.post("/", authenticateToken, async (req, res) => {
+router.post("/", authenticateToken, async (req,res,next) => {
   const { amount, date, note } = req.body;
   const userId = req.userId;
   const incomeDate = date || new Date();
@@ -32,12 +32,11 @@ router.post("/", authenticateToken, async (req, res) => {
         .status(400)
         .json({ error: "Invalid date format, Use YYYY:MM:DD" });
     }
-    console.error("Error creating income : ,", err);
-    return res.status(500).json({ error: "Internal server error" });
+    next(err)
   }
 });
 
-router.get("/", authenticateToken, async (req, res) => {
+router.get("/", authenticateToken, async (req,res,next) => {
   const userId = req.userId;
   const { start_date, end_date } = req.query;
   const conditions = [`user_id=$1`];
@@ -71,7 +70,7 @@ router.get("/", authenticateToken, async (req, res) => {
   }
 });
 
-router.patch("/:id", authenticateToken, async (req, res) => {
+router.patch("/:id", authenticateToken, async (req,res,next) => {
   const incomeId = Number(req.params.id);
   const userId = req.userId;
 
@@ -123,13 +122,12 @@ router.patch("/:id", authenticateToken, async (req, res) => {
         .status(400)
         .json({ error: "Invalid date format. Use YYYY-MM-DD" });
     }
-    console.error("Error updating income:", err);
-    return res.status(500).json({ error: "Internal server error" });
+    next(err)
   }
 });
 
 // DELETE /api/incomes/:id
-router.delete("/:id", authenticateToken, async (req, res) => {
+router.delete("/:id", authenticateToken, async (req,res,next) => {
   const incomeId = Number(req.params.id);
   const userId = req.userId;
 
@@ -152,8 +150,7 @@ router.delete("/:id", authenticateToken, async (req, res) => {
 
     return res.status(200).json({ message: "Income deleted" });
   } catch (err) {
-    console.error("Error deleting income:", err);
-    return res.status(500).json({ error: "Internal server error" });
+    next(err)
   }
 });
 module.exports = router;
