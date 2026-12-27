@@ -3,7 +3,8 @@ const router = express.Router();
 const db = require("../config/db");
 const authenticateToken = require("../middleware/auth");
 
-router.post("/", authenticateToken, async (req,res,next) => {
+// adds an income entry to the db
+router.post("/", authenticateToken, async (req, res, next) => {
   const { amount, date, note } = req.body;
   const userId = req.userId;
   const incomeDate = date || new Date();
@@ -27,16 +28,21 @@ router.post("/", authenticateToken, async (req,res,next) => {
       income: result.rows[0],
     });
   } catch (err) {
+    if (err.code == "22003") {
+      return res.status(400).json({ error: "Amount out of range" });
+    }
     if (err.code === "22007" || err.code === "22008") {
       return res
         .status(400)
         .json({ error: "Invalid date format, Use YYYY-MM-DD" });
     }
-    next(err)
+    next(err);
   }
 });
 
-router.get("/", authenticateToken, async (req,res,next) => {
+// fetch an income entry from teh db based on query
+
+router.get("/", authenticateToken, async (req, res, next) => {
   const userId = req.userId;
   const { start_date, end_date } = req.query;
   const conditions = [`user_id=$1`];
@@ -62,20 +68,20 @@ router.get("/", authenticateToken, async (req,res,next) => {
     return res.status(200).json({ incomes: result.rows });
   } catch (err) {
     if (err.code === "22P02" || err.code == "22007" || err.code === "22008") {
-      return res.status(400).json({ error: "Invalid queroy parameter format" });
+      return res.status(400).json({ error: "Invalid query parameter format" });
     }
 
     console.error("Error fetching incomes ,", err);
     return res.status(500).json({ error: "Internal Server error" });
   }
 });
-
-router.patch("/:id", authenticateToken, async (req,res,next) => {
+//updates a income entry
+router.patch("/:id", authenticateToken, async (req, res, next) => {
   const incomeId = Number(req.params.id);
   const userId = req.userId;
 
   if (!Number.isInteger(incomeId) || incomeId <= 0) {
-    return res.status(400).json({ error: " Invalid income id" });
+    return res.status(400).json({ error: "Invalid income id" });
   }
 
   try {
@@ -112,7 +118,7 @@ router.patch("/:id", authenticateToken, async (req,res,next) => {
 
     const updateQuery = `UPDATE incomes set amount=$1,date=$2,note=$3
     where id=$4 and user_id=$5 returning
-    id,user_id,note,date,created_at`;
+    id,user_id,amount,note,date,created_at`;
     const values = [newAmount, newDate, newNote, incomeId, userId];
     const updatedResult = await db.query(updateQuery, values);
     return res.status(200).json({ income: updatedResult.rows[0] });
@@ -122,12 +128,16 @@ router.patch("/:id", authenticateToken, async (req,res,next) => {
         .status(400)
         .json({ error: "Invalid date format. Use YYYY-MM-DD" });
     }
-    next(err)
+    if (err.code === "22003") {
+      return res.status(400).json({ error: "Amount is out of range" });
+    }
+
+    next(err);
   }
 });
 
 // DELETE /api/incomes/:id
-router.delete("/:id", authenticateToken, async (req,res,next) => {
+router.delete("/:id", authenticateToken, async (req, res, next) => {
   const incomeId = Number(req.params.id);
   const userId = req.userId;
 
@@ -150,7 +160,7 @@ router.delete("/:id", authenticateToken, async (req,res,next) => {
 
     return res.status(200).json({ message: "Income deleted" });
   } catch (err) {
-    next(err)
+    next(err);
   }
 });
 module.exports = router;
