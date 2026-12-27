@@ -14,16 +14,16 @@ router.post("/register", async (req, res,next) => {
   const password = req.body.password;
 
   if (!name || typeof name !== "string" || name.trim() === "") {
-    return res.status(400).json({ err: "Name is required" });
+    return res.status(400).json({ error: "Name is required" });
   }
 
   if (!email || typeof email !== "string" || !email.includes("@")) {
-    return res.status(400).json({ err: "Valid email is required" });
+    return res.status(400).json({ error: "Valid email is required" });
   }
   if (!password || typeof password !== "string" || password.length < 8) {
     return res
       .status(400)
-      .json({ err: "Password should be a string of atleast 8 characters" });
+      .json({ error: "Password should be a string of at least 8 characters" });
   }
 
   try {
