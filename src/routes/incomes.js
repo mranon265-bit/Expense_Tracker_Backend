@@ -30,7 +30,7 @@ router.post("/", authenticateToken, async (req,res,next) => {
     if (err.code === "22007" || err.code === "22008") {
       return res
         .status(400)
-        .json({ error: "Invalid date format, Use YYYY:MM:DD" });
+        .json({ error: "Invalid date format, Use YYYY-MM-DD" });
     }
     next(err)
   }
