@@ -25,7 +25,7 @@ router.post("/", authenticateToken, async (req,res,next) => {
 
     return res.status(201).json({ expense: result.rows[0] });
   } catch (err) {
-    if (err.code == "22707" || err.code === "22008") {
+    if (err.code == "22007" || err.code === "22008") {
       return res
         .status(400)
         .json({ error: "Invalid date format. Use YYYY-MM-DD" });
