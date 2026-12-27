@@ -8,7 +8,7 @@ router.post("/", authenticateToken, async (req,res,next) => {
   const userId = req.userId;
   const { amount, category_id, note, date } = req.body;
   const expenseDate = date || new Date();
-  if (!Number.isInteger(amount) || amount < 0) {
+  if (!Number.isInteger(amount) || amount <= 0) {
     res.status(400).json({ err: "Amount must be positive integer" });
   }
   if (!Number.isInteger(category_id) || category_id <= 0) {
