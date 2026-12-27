@@ -9,10 +9,10 @@ router.post("/", authenticateToken, async (req,res,next) => {
   const { amount, category_id, note, date } = req.body;
   const expenseDate = date || new Date();
   if (!Number.isInteger(amount) || amount <= 0) {
-    return res.status(400).json({ err: "Amount must be positive integer" });
+    return res.status(400).json({ error: "Amount must be a positive integer" });
   }
   if (!Number.isInteger(category_id) || category_id <= 0) {
-    return res.status(400).json({ error: "Valid category id is required" });
+    return res.status(400).json({ error: "Valid category_id is required" });
   }
 
   try {
@@ -31,6 +31,7 @@ router.post("/", authenticateToken, async (req,res,next) => {
         .json({ error: "Invalid date format. Use YYYY-MM-DD" });
     }
 
+    
     if (err.code === "23503") {
       return res.status(400).json({ error: "Invalid category_id" });
     }
@@ -90,7 +91,7 @@ router.patch("/:id", authenticateToken, async (req,res,next) => {
   const userId = req.userId;
 
   if (!Number.isInteger(expenseId) || expenseId <= 0) {
-    return res.status(400).json({ error: "Invalied expense id" });
+    return res.status(400).json({ error: "Invalid expense id" });
   }
 
   try {
@@ -182,7 +183,7 @@ router.delete("/:id", authenticateToken, async (req,res,next) => {
 
     return res.status(200).json({ message: "Expenses deleted" });
   } catch (error) {
-    next(err)
+    next(error)
   }
 });
 module.exports = router;
