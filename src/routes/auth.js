@@ -30,11 +30,11 @@ router.post("/register", async (req, res,next) => {
     const passwordHash = await bcrypt.hash(password, 10);
 
     const result = await db.query(
-      "INSERT INTO users (name,email,password) values ($1,$2,$3) returning id",
+      "INSERT INTO users (name,email,password) values ($1,$2,$3) returning id,name,email",
       [name.trim(), email.trim().toLowerCase(), passwordHash],
     );
 
-    return res.status(201).json({ id: result.rows[0].id });
+    return res.status(201).json(result.rows[0]);
   } catch (err) {
     if (err.code == "23505") {
       return res.status(400).json({ error: "Email already registered" });

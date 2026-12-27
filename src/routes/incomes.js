@@ -20,7 +20,7 @@ router.post("/", authenticateToken, async (req,res,next) => {
         VALUES ($1,$2,$3,$4) 
         returning id,user_id,amount,date,note
         `;
-    const values = [userId, amount, date, note];
+    const values = [userId, amount, incomeDate, note];
     const result = await db.query(query, values);
 
     return res.status(201).json({

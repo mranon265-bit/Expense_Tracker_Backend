@@ -1,102 +1,151 @@
-# Overview : Expense Tracker Backend
-This project is implementation of a expense tracker . Users can register a new account, log into their accounts, and track their expenses and incomes.
-JWT is used for authorisation, and SQL with parameterised query is used for the database. 
+# Expense Tracker REST API
+
+A backend REST API for tracking personal expenses, incomes, and financial summaries, built with Node.js, Express, and PostgreSQL.
+
+## Features
+
+- **Authentication & Authorization:** User registration and login with bcrypt password hashing and stateless JWT authentication.
+- **Expense & Income Management:** Full CRUD support for tracking expenses (categorized) and incomes with integer-based monetary storage to avoid floating-point rounding issues.
+- **Financial Summaries:** Aggregated `total_income`, `total_expense`, and `balance` calculations per user.
+- **Data Isolation:** Strict user-level authorization ensuring users can only access and modify their own records.
+- **Structured Logging:** HTTP request logging with `morgan` and persistent JSON error logging via `pino` (`logs/error.log`) handled by a centralized error middleware.
+- **Automated Integration Testing:** End-to-end API tests powered by Node's built-in test runner (`node:test`) and `supertest` against an isolated PostgreSQL test database.
+
 ## Tech Stack
-- Backend Framework: `Express.js` is used to implement the web server. 
-- Database: `postgres` database is used to store and retrieve user data. 
-- No ORM: No ORM was used . Raw SQL is used to query the database from the web server.
+
+- **Runtime:** Node.js (v20+)
+- **Framework:** Express
+- **Database:** PostgreSQL (`pg` connection pooling)
+- **Authentication:** `jsonwebtoken` (JWT), `bcrypt`
+- **Logging:** `pino`, `morgan`
+- **Testing:** `node:test`, `node:assert/strict`, `supertest`
 
 ## Project Structure
 
 ```text
 Expense_Tracker_Backend/
-├── sql/                     # Database schema and initial category seed scripts
+├── logs/                  # Pino error logs
+├── sql/                   # Database schema and seed scripts
 ├── src/
 │   ├── config/
-│   │   └── db.js            # PostgreSQL connection pool setup
-│   ├── middleware/
-│   │   └── auth.js          # JWT verification middleware
+│   │   ├── db.js          # PostgreSQL pool (switches between dev and test DB)
+│   │   └── logger.js      # Pino logger configuration
+│   ├── middleware/        # JWT auth and validation middleware
 │   ├── routes/
-│   │   ├── auth.js          # User registration, login, and profile endpoints
-│   │   ├── categories.js    # Expense category retrieval endpoint
-│   │   ├── expenses.js      # Expense CRUD and filtering endpoints
-│   │   ├── incomes.js       # Income CRUD and filtering endpoints
-│   │   └── summary.js       # Financial totals and category breakdown endpoint
-│   └── server.js            # Express app setup, middleware, and route mounting
-├── tests/                   # HTTP API test files (test.http)
-├── .env                     # Local environment variables (ignored by Git)
-├── .gitignore               # Files and folders excluded from version control
-├── package.json             # Project dependencies and npm scripts
-└── README.md                # Project documentation
+│   │   ├── auth.js        # /api/auth (register, login)
+│   │   ├── categories.js  # /api/categories
+│   │   ├── expenses.js    # /api/expenses
+│   │   ├── incomes.js     # /api/incomes
+│   │   └── summary.js     # /api/summary
+│   ├── app.js             # Express app setup, middleware, routes, error handler
+│   └── server.js          # HTTP server startup
+├── tests/
+│   ├── auth.test.js       # Authentication integration tests
+│   └── expenses.test.js   # Expenses, user isolation, and summary integration tests
+├── .env
+└── package.json
 
 ```
 
-## How to set up locally 
-### Local Setup Instructions (Step-by-Step)
-Exact commands to run the project from scratch:
+## Getting Started
 
-- Clone the repo & run npm install.
+### 1. Prerequisites
+
+* Node.js v20+
+* PostgreSQL
+
+### 2. Installation
+
 ```bash
 git clone https://github.com/mranon265-bit/Expense_Tracker_Backend.git
+cd Expense_Tracker_Backend
 npm install
+
 ```
-- Create a .env file with entries for PORT, JWT_SECRET and DATABASE_URL
 
-- Create the PostgreSQL database (expense_tracker) and run the CREATE TABLE + INSERT INTO categories SQL commands (or link to a schema.sql file in your repo). Commands can be found in `sql/schema.sql`
+### 3. Environment Variables
 
-- Start the server (npm run dev or node src/server.js).
+Create a `.env` file in the project root:
 
-## Database Schema
+```env
+PORT=3000
+JWT_SECRET=your_jwt_secret_key
+DATABASE_URL=postgresql://expense_user:your_password@localhost:5432/expense_tracker
+TEST_DATABASE_URL=postgresql://expense_user:your_password@localhost:5432/expense_tracker_test
 
-The database (`expense_tracker`) consists of four relational tables:
+```
 
-* **`users`**: Stores registered accounts (`id`, `name`, `email` with a `UNIQUE` constraint, `password` as a bcrypt hash, `created_at`).
-* **`categories`**: Global lookup table seeded with 8 default expense categories (`id` 1–8, `name`).
-* **`expenses`**: Stores user expense records (`id`, `user_id` referencing `users(id)` with `ON DELETE CASCADE`, `category_id` referencing `categories(id)` with `ON DELETE RESTRICT`, `amount` as an integer, `date`, `note`, `created_at`). Indexed on `(user_id, date)` for fast date-range queries.
-* **`incomes`**: Stores user income records (`id`, `user_id` referencing `users(id)` with `ON DELETE CASCADE`, `amount` as a positive integer, `date`, `note`, `created_at`). Indexed on `(user_id, date)`.
+### 4. Database Setup
 
-### Key Design Decisions
-* **Integer Monetary Storage**: Amounts are stored as integers (e.g., cents/paisa or whole currency units) rather than floating-point numbers to prevent binary rounding inaccuracies during aggregation.
-* **Strict Data Ownership**: Every read, update, and delete query filters by `req.userId` extracted from the verified JWT, ensuring users can only access or modify their own records.
-* **Parameterized Queries**: All SQL statements use `$1, $2, ...` placeholders via `pg` to prevent SQL injection.
+Create the development and test databases in PostgreSQL and load the schema:
 
----
+```bash
+sudo -u postgres createdb -O expense_user expense_tracker
+sudo -u postgres createdb -O expense_user expense_tracker_test
+
+psql -U expense_user -d expense_tracker -h localhost -f sql/schema.sql
+psql -U expense_user -d expense_tracker_test -h localhost -f sql/schema.sql
+
+```
+
+### 5. Running the Server
+
+```bash
+# Development mode (with nodemon)
+npm run dev
+
+# Production mode
+npm start
+
+```
+
+## Running Tests
+
+Integration tests run against `expense_tracker_test` (`NODE_ENV=test`), leaving development data untouched:
+
+```bash
+npm test
+
+```
 
 ## API Endpoints
 
-All endpoints under `/api/categories`, `/api/expenses`, `/api/incomes`, and `/api/summary` require a valid JWT in the request header:
-`Authorization: Bearer <token>`
+### Auth
 
-### Authentication
-| Method | Endpoint | Auth | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/register` | No | Register a new user (`name`, `email`, `password`) |
-| `POST` | `/api/auth/login` | No | Authenticate user and return a JWT (`email`, `password`) |
-| `GET` | `/api/auth/me` | Yes | Return the currently authenticated user's profile |
+| Method | Endpoint | Description | Auth Required |
+| --- | --- | --- | --- |
+| `POST` | `/api/auth/register` | Register a new user | No |
+| `POST` | `/api/auth/login` | Authenticate user and receive JWT | No |
 
 ### Categories
-| Method | Endpoint | Auth | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/categories` | Yes | Retrieve all available expense categories |
+
+| Method | Endpoint | Description | Auth Required |
+| --- | --- | --- | --- |
+| `GET` | `/api/categories` | List available expense categories | Yes |
 
 ### Expenses
-| Method | Endpoint | Auth | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/expenses` | Yes | Create a new expense (`amount`, `category_id`, `date`, `note`) |
-| `GET` | `/api/expenses` | Yes | List user expenses (supports `?category_id=`, `?start_date=`, `?end_date=`) |
-| `PATCH` | `/api/expenses/:id` | Yes | Partially update an existing expense by ID |
-| `DELETE` | `/api/expenses/:id` | Yes | Delete an expense by ID |
+
+| Method | Endpoint | Description | Auth Required |
+| --- | --- | --- | --- |
+| `GET` | `/api/expenses` | Get all expenses for the logged-in user | Yes |
+| `POST` | `/api/expenses` | Create a new expense | Yes |
+| `PUT` | `/api/expenses/:id` | Update an existing expense | Yes |
+| `DELETE` | `/api/expenses/:id` | Delete an expense | Yes |
 
 ### Incomes
-| Method | Endpoint | Auth | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/incomes` | Yes | Create a new income entry (`amount`, `date`, `note`) |
-| `GET` | `/api/incomes` | Yes | List user incomes (supports `?start_date=`, `?end_date=`) |
-| `PATCH` | `/api/incomes/:id` | Yes | Partially update an existing income entry by ID |
-| `DELETE` | `/api/incomes/:id` | Yes | Delete an income entry by ID |
 
-### Financial Summary
-| Method | Endpoint | Auth | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/summary` | Yes | Get `total_income`, `total_expense`, `balance`, and `expenses_by_category` (supports `?start_date=`, `?end_date=`) |
+| Method | Endpoint | Description | Auth Required |
+| --- | --- | --- | --- |
+| `GET` | `/api/incomes` | Get all incomes for the logged-in user | Yes |
+| `POST` | `/api/incomes` | Create a new income record | Yes |
+| `PUT` | `/api/incomes/:id` | Update an existing income record | Yes |
+| `DELETE` | `/api/incomes/:id` | Delete an income record | Yes |
+
+### Summary
+
+| Method | Endpoint | Description | Auth Required |
+| --- | --- | --- | --- |
+| `GET` | `/api/summary` | Get `total_income`, `total_expense`, and `balance` | Yes |
+
+```
 
