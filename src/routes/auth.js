@@ -12,6 +12,9 @@ router.post("/register", async (req, res,next) => {
   const name = req.body.name;
   const email = req.body.email;
   const password = req.body.password;
+  if(!req.body){
+    return res.status(400).json({error:"Empty request body"});
+  }
 
   if (!name || typeof name !== "string" || name.trim() === "") {
     return res.status(400).json({ error: "Name is required" });
@@ -46,6 +49,9 @@ router.post("/register", async (req, res,next) => {
 
 // login shit
 router.post("/login", async (req, res,next) => {
+  if(!req.body){
+    return res.status(400).json({error:"Empty request body"});
+  }
   const email = req.body.email;
   const password = req.body.password;
   if (
