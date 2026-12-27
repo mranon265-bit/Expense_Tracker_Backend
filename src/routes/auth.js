@@ -39,8 +39,9 @@ router.post("/register", async (req, res,next) => {
     if (err.code == "23505") {
       return res.status(400).json({ error: "Email already registered" });
     }
+    next(err)
   }
-  next(err)
+ 
 });
 
 // login shit
