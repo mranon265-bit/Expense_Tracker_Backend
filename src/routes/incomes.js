@@ -5,6 +5,9 @@ const authenticateToken = require("../middleware/auth");
 
 // adds an income entry to the db
 router.post("/", authenticateToken, async (req, res, next) => {
+  if(!req.body){
+    return res.status(400).json({error:"Empty request body"});
+  }
   const { amount, date, note } = req.body;
   const userId = req.userId;
   const incomeDate = date || new Date();
@@ -77,6 +80,9 @@ router.get("/", authenticateToken, async (req, res, next) => {
 });
 //updates a income entry
 router.patch("/:id", authenticateToken, async (req, res, next) => {
+  if(!req.body){
+    return res.status(400).json({error:"Empty request body"});
+  }
   const incomeId = Number(req.params.id);
   const userId = req.userId;
 

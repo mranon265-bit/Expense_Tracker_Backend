@@ -5,6 +5,9 @@ const authenticateToken = require("../middleware/auth");
 const router = express.Router();
 
 router.post("/", authenticateToken, async (req,res,next) => {
+  if(!req.body){
+    return res.status(400).json({error:"Empty request body"});
+  }
   const userId = req.userId;
   const { amount, category_id, note, date } = req.body;
   const expenseDate = date || new Date();
@@ -87,6 +90,9 @@ router.get("/", authenticateToken, async (req,res,next) => {
 });
 
 router.patch("/:id", authenticateToken, async (req,res,next) => {
+  if(!req.body){
+    return res.status(400).json({error:"Empty request body"});
+  }
   const expenseId = Number(req.params.id);
   const userId = req.userId;
 
