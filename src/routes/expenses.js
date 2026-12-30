@@ -1,22 +1,15 @@
 const express = require("express");
 const db = require("../config/db");
 const authenticateToken = require("../middleware/auth");
+const validate = require("../middleware/validate");
+const { createExpenseSchema, updateExpenseSchema } = require("../schemas");
 
 const router = express.Router();
 
-router.post("/", authenticateToken, async (req, res, next) => {
-  if (!req.body) {
-    return res.status(400).json({ error: "Empty request body" });
-  }
+router.post("/", authenticateToken, validate(createExpenseSchema), async (req, res, next) => {
   const userId = req.userId;
   const { amount, category_id, note, date } = req.body;
   const expenseDate = date || new Date();
-  if (!Number.isInteger(amount) || amount <= 0) {
-    return res.status(400).json({ error: "Amount must be a positive integer" });
-  }
-  if (!Number.isInteger(category_id) || category_id <= 0) {
-    return res.status(400).json({ error: "Valid category_id is required" });
-  }
 
   try {
     const query = `INSERT INTO expenses (user_id,category_id,amount,note,date)
@@ -34,9 +27,6 @@ router.post("/", authenticateToken, async (req, res, next) => {
         .json({ error: "Invalid date format. Use YYYY-MM-DD" });
     }
 
-    if (err.code === "22003") {
-      return res.status(400).json({ error: "Number is out of range" });
-    }
     if (err.code === "23503") {
       return res.status(400).json({ error: "Invalid category_id" });
     }
@@ -91,13 +81,7 @@ router.get("/", authenticateToken, async (req, res, next) => {
   }
 });
 
-router.patch("/:id", authenticateToken, async (req, res, next) => {
-  if (!req.body) {
-    return res.status(400).json({ error: "Empty request body" });
-  }
-  if (req.body.date === null) {
-    return res.status(400).json({ error: "Date cannot be null" });
-  }
+router.patch("/:id", authenticateToken, validate(updateExpenseSchema), async (req, res, next) => {
   const expenseId = Number(req.params.id);
   const userId = req.userId;
 
@@ -115,34 +99,14 @@ router.patch("/:id", authenticateToken, async (req, res, next) => {
     }
 
     const oldExpense = existingResult.rows[0];
-    let newAmount = oldExpense.amount;
-    let newCategoryId = oldExpense.category_id;
-    let newNote = oldExpense.note;
-    let newDate = oldExpense.date;
 
-    if (req.body.amount != undefined) {
-      if (!Number.isInteger(req.body.amount) || req.body.amount <= 0) {
-        return res
-          .status(400)
-          .json({ error: "Amount must be a positive integer" });
-      }
-      newAmount = req.body.amount;
-    }
-    if (req.body.category_id !== undefined) {
-      if (
-        !Number.isInteger(req.body.category_id) ||
-        req.body.category_id <= 0
-      ) {
-        return res.status(400).json({ error: "Valid category_id is required" });
-      }
-      newCategoryId = req.body.category_id;
-    }
-    if (req.body.note !== undefined) {
-      newNote = req.body.note;
-    }
-    if (req.body.date !== undefined) {
-      newDate = req.body.date;
-    }
+    // use what the user sent, or keep the old value if it's undefined
+    const {
+      amount = oldExpense.amount,
+      category_id = oldExpense.category_id,
+      note = oldExpense.note,
+      date = oldExpense.date,
+    } = req.body;
 
     // construct the update query
 
@@ -152,14 +116,7 @@ router.patch("/:id", authenticateToken, async (req, res, next) => {
     RETURNING id,user_id,category_id,amount,note,date
     `;
 
-    const values = [
-      newAmount,
-      newCategoryId,
-      newNote,
-      newDate,
-      expenseId,
-      userId,
-    ];
+    const values = [amount, category_id, note, date, expenseId, userId];
     const updatedResult = await db.query(updateQuery, values);
     return res.status(200).json({ expense: updatedResult.rows[0] });
   } catch (err) {

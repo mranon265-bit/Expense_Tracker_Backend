@@ -18,6 +18,7 @@ A backend REST API for tracking personal expenses, incomes, and financial summar
 - **Database:** PostgreSQL (`pg` connection pooling)
 - **Authentication:** `jsonwebtoken` (JWT), `bcrypt`
 - **Logging:** `pino`, `morgan`
+- **Validation:** `zod`
 - **Testing:** `node:test`, `node:assert/strict`, `supertest`
 
 ## Project Structure
@@ -37,11 +38,13 @@ Expense_Tracker_Backend/
 │   │   ├── expenses.js    # /api/expenses
 │   │   ├── incomes.js     # /api/incomes
 │   │   └── summary.js     # /api/summary
+│   ├── schemas.js         # Zod schemas for request bodies
 │   ├── app.js             # Express app setup, middleware, routes, error handler
 │   └── server.js          # HTTP server startup
 ├── tests/
 │   ├── auth.test.js       # Authentication integration tests
-│   └── expenses.test.js   # Expenses, user isolation, and summary integration tests
+│   ├── expenses.test.js   # Expenses, user isolation, and summary integration tests
+│   └── validation.test.js # Bad input and regression tests
 ├── .env
 └── package.json
 
