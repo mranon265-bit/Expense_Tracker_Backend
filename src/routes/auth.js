@@ -9,12 +9,13 @@ const router=express.Router()
 
 // register
 router.post("/register", async (req, res,next) => {
-  const name = req.body.name;
-  const email = req.body.email;
-  const password = req.body.password;
   if(!req.body){
     return res.status(400).json({error:"Empty request body"});
   }
+  const name = req.body.name;
+  const email = req.body.email;
+  const password = req.body.password;
+  
 
   if (!name || typeof name !== "string" || name.trim() === "") {
     return res.status(400).json({ error: "Name is required" });
