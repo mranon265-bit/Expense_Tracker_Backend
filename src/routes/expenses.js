@@ -34,7 +34,9 @@ router.post("/", authenticateToken, async (req,res,next) => {
         .json({ error: "Invalid date format. Use YYYY-MM-DD" });
     }
 
-    
+    if (err.code === "22003") {
+      return res.status(400).json({ error: "Number is out of range" });
+    }
     if (err.code === "23503") {
       return res.status(400).json({ error: "Invalid category_id" });
     }
@@ -158,6 +160,9 @@ router.patch("/:id", authenticateToken, async (req,res,next) => {
     const updatedResult = await db.query(updateQuery, values);
     return res.status(200).json({ expense: updatedResult.rows[0] });
   } catch (err) {
+    if (err.code === "22003") {
+      return res.status(400).json({ error: "Number is out of range" });
+    }
     if (err.code === "23503") {
       return res.status(400).json({ error: "Invalid category_id" });
     }
