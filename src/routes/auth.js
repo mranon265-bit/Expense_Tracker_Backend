@@ -78,7 +78,7 @@ router.post("/login", async (req, res,next) => {
     const isMatch = await bcrypt.compare(password, user.password);
 
     if (!isMatch) {
-      return res.status(401).json({ error: "Invalid credentials" });
+      return res.status(401).json({ error: "Invalid Credentials" });
     }
 
     const token=jwt.sign(
