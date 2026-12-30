@@ -74,14 +74,16 @@ router.get("/", authenticateToken, async (req, res, next) => {
       return res.status(400).json({ error: "Invalid query parameter format" });
     }
 
-    console.error("Error fetching incomes ,", err);
-    return res.status(500).json({ error: "Internal Server error" });
+    next(err);
   }
 });
 //updates a income entry
 router.patch("/:id", authenticateToken, async (req, res, next) => {
   if(!req.body){
     return res.status(400).json({error:"Empty request body"});
+  }
+  if (req.body.date === null) {
+    return res.status(400).json({ error: "Date cannot be null" });
   }
   const incomeId = Number(req.params.id);
   const userId = req.userId;
@@ -135,7 +137,7 @@ router.patch("/:id", authenticateToken, async (req, res, next) => {
         .json({ error: "Invalid date format. Use YYYY-MM-DD" });
     }
     if (err.code === "22003") {
-      return res.status(400).json({ error: "Amount is out of range" });
+      return res.status(400).json({ error: "Number is out of range" });
     }
 
     next(err);
@@ -166,6 +168,9 @@ router.delete("/:id", authenticateToken, async (req, res, next) => {
 
     return res.status(200).json({ message: "Income deleted" });
   } catch (err) {
+    if (err.code === "22003") {
+      return res.status(400).json({ error: "Number is out of range" });
+    }
     next(err);
   }
 });

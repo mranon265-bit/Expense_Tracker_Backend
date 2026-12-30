@@ -31,19 +31,6 @@ router.get("/", authenticateToken, async (req, res,next) => {
     const expenseResult = await db.query(expenseQuery, values);
     const totalExpense = Number(expenseResult.rows[0].total);
 
-    const expenseConditions = ["e.user_id = $1"];
-    const expenseValues = [userId];
-
-    if (start_date) {
-      expenseValues.push(start_date);
-      expenseConditions.push("e.date >= $" + expenseValues.length);
-    }
-
-    if (end_date) {
-      expenseValues.push(end_date);
-      expenseConditions.push("e.date <= $" + expenseValues.length);
-    }
-
     const category_query =`
     select 
     c.id as category_id,
@@ -51,7 +38,7 @@ router.get("/", authenticateToken, async (req, res,next) => {
     COALESCE(SUM(e.amount),0) as total
     from expenses e 
     join categories c on e.category_id =c.id 
-    where ${expenseConditions.join(' AND ')}
+    where ${whereClause}
     group by c.id, c.name
     order by total desc`
 

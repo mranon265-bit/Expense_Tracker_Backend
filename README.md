@@ -8,7 +8,7 @@ A backend REST API for tracking personal expenses, incomes, and financial summar
 - **Expense & Income Management:** Full CRUD support for tracking expenses (categorized) and incomes with integer-based monetary storage to avoid floating-point rounding issues.
 - **Financial Summaries:** Aggregated `total_income`, `total_expense`, and `balance` calculations per user.
 - **Data Isolation:** Strict user-level authorization ensuring users can only access and modify their own records.
-- **Structured Logging:** HTTP request logging with `morgan` and persistent JSON error logging via `pino` (`logs/error.log`) handled by a centralized error middleware.
+- **Structured Logging:** HTTP request logging with `morgan` and persistent JSON error logging via `pino` (`logs/app.log`) handled by a centralized error middleware.
 - **Automated Integration Testing:** End-to-end API tests powered by Node's built-in test runner (`node:test`) and `supertest` against an isolated PostgreSQL test database.
 
 ## Tech Stack
@@ -129,7 +129,7 @@ npm test
 | --- | --- | --- | --- |
 | `GET` | `/api/expenses` | Get all expenses for the logged-in user | Yes |
 | `POST` | `/api/expenses` | Create a new expense | Yes |
-| `PUT` | `/api/expenses/:id` | Update an existing expense | Yes |
+| `PATCH` | `/api/expenses/:id` | Update an existing expense | Yes |
 | `DELETE` | `/api/expenses/:id` | Delete an expense | Yes |
 
 ### Incomes
@@ -138,7 +138,7 @@ npm test
 | --- | --- | --- | --- |
 | `GET` | `/api/incomes` | Get all incomes for the logged-in user | Yes |
 | `POST` | `/api/incomes` | Create a new income record | Yes |
-| `PUT` | `/api/incomes/:id` | Update an existing income record | Yes |
+| `PATCH` | `/api/incomes/:id` | Update an existing income record | Yes |
 | `DELETE` | `/api/incomes/:id` | Delete an income record | Yes |
 
 ### Summary

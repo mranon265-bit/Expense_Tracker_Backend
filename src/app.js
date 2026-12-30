@@ -1,9 +1,6 @@
 require("dotenv").config();
 
-const authenticateToken = require('./middleware/auth')
-const jwt = require("jsonwebtoken");
 const express = require("express");
-const bcrypt = require("bcrypt");
 const morgan = require('morgan');
 const db = require("./config/db");
 const logger= require('./config/logger')
